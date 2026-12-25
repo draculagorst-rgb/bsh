@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr Dracula Dev</title>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0620;--panel:#180c33;--line:#4b2388;--violet:#a21cf0;--text:#f6f1ff;--muted:#bcaed8}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.6 Figtree,system-ui,sans-serif}
+header,main,footer{max-width:1100px;margin:auto;padding:16px 20px}
+h1,h2,.logo{font-family:"Grenze Gotisch",Georgia,serif;line-height:1.05}
+.logo{font-size:30px}
+b{color:#c45cff}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center;padding:24px 0}
+h1{font-size:clamp(48px,9vw,88px);margin-bottom:12px}
+.art{aspect-ratio:4/5;max-height:440px;width:100%;border-radius:200px 200px 16px 16px;border:2px solid var(--line);background:radial-gradient(circle at 50% 25%,#7b2cbf,var(--panel) 65%);display:grid;place-items:center;overflow:hidden;font-size:80px}
+.art img{width:100%;height:100%;object-fit:cover;grid-area:1/1}
+.art span{grid-area:1/1}
+.cols{display:grid;grid-template-columns:1fr 1.3fr;gap:20px;margin-top:16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+h2{font-size:34px;margin-bottom:12px}
+ul{padding-left:20px}
+label{display:block;overflow-wrap:anywhere;margin-top:12px;font-weight:600}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.btn{display:inline-block;margin-top:16px;padding:13px 24px;border:0;border-radius:30px;background:var(--violet);color:#fff;font:600 16px Figtree,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+pre{margin-top:16px;padding:12px;background:var(--bg);border-radius:10px;overflow-x:auto;font-size:14px}
+footer{color:var(--muted);text-align:center}
+@media(max-width:720px){.hero,.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header style="display:flex;justify-content:space-between;align-items:center"><div class="logo">👑 Mr Dracula <b>Dev</b></div><button class="btn" style="margin:0" onclick="adm.showModal()">Admin</button></header>
+<main>
+  <p id="msg" hidden style="padding:12px 16px;border:1px solid var(--violet);border-radius:12px;white-space:pre-wrap"></p>
+  <div class="hero">
+    <div>
+      <h1>Welcome to Mr Dracula <b>Dev</b></h1>
+      <p>I’ll help you create your own WhatsApp bot.</p>
+      <a class="btn" href="#create">Create</a> <a class="btn" href="#connect">Connect</a>
+    </div>
+    <!-- Ton personnage : place personnage.png à côté de ce fichier -->
+    <div class="art"><span>🦇</span><img src="personnage.png" alt="" onerror="this.remove()"></div>
+  </div>
+  <div class="cols">
+    <section>
+      <h2>Our features</h2>
+      <ul>
+        <li>Group protection, including antilink</li>
+        <li>Music and sticker commands</li>
+        <li>Multi-device support</li>
+        <li>Your name and number on your bot</li>
+      </ul>
+    </section>
+    <section id="create">
+      <h2>Create your bot</h2>
+      <p>Every field is optional. Leave it empty to keep the value shown.</p>
+      <form id="f" novalidate>
+        <div id="fields"></div>
+        <button class="btn">Create</button>
+      </form>
+      <p id="out" aria-live="polite"></p>
+    </section>
+  </div>
+  <section id="connect" style="margin-top:20px">
+    <h2>Connect your WhatsApp</h2>
+    <p>You’ll be sent to our bot page to get your pairing code.</p>
+    <a class="btn" id="go" hidden>Connect</a>
+    <p id="nobot">Connect is not available yet.</p>
+  </section>
+  <dialog id="adm" style="width:min(440px,92vw);margin:auto;padding:24px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px">
+    <h2>Admin</h2>
+    <label>Admin code<input id="ac" type="password"></label>
+    <label>Message shown on the site<textarea id="am" rows="3"></textarea></label>
+    <label>Link of your deployed bot<input id="au" type="url" placeholder="https://..."></label>
+    <label>Bot zip used by Create<input id="az" type="file" accept=".zip"></label>
+    <button class="btn" id="as">Save</button> <button class="btn" onclick="adm.close()">Close</button>
+    <p id="ar" aria-live="polite"></p>
+  </dialog>
+</main>
+<footer>© 2026 Mr Dracula Dev</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const D = {
+  botName: "Queen Chama V1 👑",
+  ownerName: "Mr Dracula Dev",
+  ownerNumber: "18295802916",
+  sudoNumbers: ["18295802916"],
+  prefix: ".",
+  version: "2.0.0",
+  maxSessions: 20,
+  countMainSession: false,
+  newsletterJid: "120363419488020676@newsletter",
+  autoJoin: {
+    groups: ["https://chat.whatsapp.com/Ddkr4QGOfIGAvkeR6ISJlc?s=cl&p=a&iam=2", "https://chat.whatsapp.com/BWoybUuscIoF0kulliJugx?s=cl&p=a&iam=2"],
+    channels: ["120363419488020676@newsletter", "120363432057719639@newsletter"],
+    allSessions: true
+  },
+  images: {
+    menu: "https://files.catbox.moe/d1absb.jpeg",
+    alive: "https://files.catbox.moe/h6a65q.jpeg",
+    repo: "https://files.catbox.moe/h6a65q.jpeg",
+    status: "https://files.catbox.moe/eao4t8.jpeg",
+    help: "https://files.catbox.moe/h6a65q.jpeg",
+    runtime: "https://files.catbox.moe/eao4t8.jpeg",
+    groupPp: "https://files.catbox.moe/d1absb.jpeg"
+  },
+  aliveAudio: "https://files.catbox.moe/pframr.mp3",
+  sessionName: "queenchama-session",
+  timezone: "America",
+  language: "en",
+  packname: "Created by",
+  author: "Mr Dracula Dev",
+  antiLink: false,
+  antiSpam: true,
+  autoReadMessages: false,
+  autoReact: true,
+  geminiApiKey: "",
+  welcomeMessage: true,
+  goodbyeMessage: true
+};
+const inputs = [];
+function build(obj, path) {
+  for (const [k, d] of Object.entries(obj)) {
+    const p = [...path, k];
+    if (d && typeof d === 'object' && !Array.isArray(d)) { build(d, p); continue; }
+    const label = document.createElement('label');
+    label.textContent = p.join(' › ');
+    let el;
+    if (typeof d === 'boolean') {
+      el = document.createElement('select');
+      el.add(new Option('Keep: ' + (d ? 'on' : 'off'), ''));
+      el.add(new Option('On', 'true'));
+      el.add(new Option('Off', 'false'));
+    } else if (Array.isArray(d)) {
+      el = document.createElement('textarea');
+      el.rows = 3;
+      el.placeholder = d.join('\n');
+    } else {
+      el = document.createElement('input');
+      el.placeholder = d;
+    }
+    label.append(el);
+    document.getElementById('fields').append(label);
+    inputs.push({ p, d, el });
+  }
+}
+build(D, []);
+function settings() {
+  const c = structuredClone(D);
+  for (const { p, d, el } of inputs) {
+    let v = el.value.trim();
+    if (!v) continue;
+    if (typeof d === 'boolean') v = v === 'true';
+    else if (Array.isArray(d)) v = v.split('\n').map(x => x.trim()).filter(Boolean);
+    else if (typeof d === 'number') v = parseInt(v, 10) || d;
+    if (p[0] === 'ownerNumber') v = v.replace(/\D/g, '') || d;
+    if (p[0] === 'sudoNumbers') v = v.map(x => x.replace(/\D/g, '')).filter(Boolean);
+    let t = c;
+    p.slice(0, -1).forEach(k => t = t[k]);
+    t[p.at(-1)] = v;
+  }
+  // Sans liste sudo saisie, elle suit le numéro du propriétaire
+  if (!inputs.find(i => i.p[0] === 'sudoNumbers').el.value.trim()) c.sudoNumbers = [c.ownerNumber];
+  return 'module.exports = ' + JSON.stringify(c, null, 2) + ';\n';
+}
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const out = document.getElementById('out');
+  try {
+    let data;
+    {
+      const r = await fetch('Cha-main.zip');
+      if (!r.ok) throw new Error('Create is not available yet.');
+      data = await r.blob();
+    }
+    const zip = await JSZip.loadAsync(data);
+    const found = zip.file(/(^|\/)settings\.js$/)[0];
+    if (!found) throw new Error();
+    zip.file(found.name, settings());
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await zip.generateAsync({ type: 'blob' }));
+    a.download = 'mon-bot.zip';
+    a.click();
+    out.textContent = 'Your zip is ready.';
+  } catch (err) {
+    out.textContent = err.message || 'Couldn’t build the zip. Try again.';
+  }
+});
+</script>
+<script>
+const $ = id => document.getElementById(id);
+async function load() {
+  try {
+    const c = await (await fetch('/api/config')).json();
+    $('msg').textContent = c.message; $('msg').hidden = !c.message;
+    $('go').href = c.botUrl; $('go').hidden = !c.botUrl; $('nobot').hidden = !!c.botUrl;
+    $('am').value = c.message; $('au').value = c.botUrl;
+  } catch {}
+}
+load();
+async function post(url, opt) {
+  const r = await fetch(url, { method: 'POST', ...opt });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'Request failed');
+  return j;
+}
+$('as').onclick = async () => {
+  $('ar').textContent = 'Saving…';
+  const headers = { 'x-admin-code': $('ac').value };
+  try {
+    let j = await post('/api/config', { headers, body: JSON.stringify({ message: $('am').value, botUrl: $('au').value }) });
+    if ($('az').files[0]) j = await post('/api/zip', { headers, body: $('az').files[0] });
+    $('ar').textContent = j.saved ? 'Saved.' : 'Saved until the next restart. Set the GitHub variables to keep it.';
+    load();
+  } catch (err) { $('ar').textContent = err.message; }
+};
+</script>
+</body>
+</html>
